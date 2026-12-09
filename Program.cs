@@ -16,15 +16,17 @@ internal static class Program
             Console.WriteLine("ТАБУ-ПОИСК. МИНИМИЗАЦИЯ ФУНКЦИИ");
             Console.WriteLine("Выберите функцию:");
             FuncManager.PrintFuncMenu();
-            Function func = null;
+            Function? func = null;
             int num = 0;
             while (func is null) 
             {
                 num = ConsoleInput.ReadInt(">> ");
-                if (!FuncManager.Functions.TryGetValue(num, out func))
+                if (!FuncManager.Functions.TryGetValue(num, out Function? selected))
                 {
                     Console.WriteLine($"Функция {num} не найдена. Повторите ввод.");
                 }
+                else
+                    func = selected;
             }
 
             Func<double[], double> objective = func.Func;
@@ -64,15 +66,14 @@ internal static class Program
                           $"{FormatPoint(info.Selected.Solution.Coordinates)}; " +
                           $"f = {Format(Value(info.Selected.Solution))}; лучший f = {Format(Value(info.Best))}" +
                           (Value(info.Selected.Solution) > Value(info.Previous) ? " [ухудшение]" : "") +
-                          (info.Selected.Aspiration ? " [аспирация]" : "") +
                           (info.UsedFallback ? " [ослабление табу]" : ""));
 
 
         Console.WriteLine($"     Предыдущее значение: {Format(Value(info.Previous))}");
         foreach (TabuCandidate<GridPoint> candidate in info.Candidates)
         {
-            string status = candidate.Aspiration ? "аспирация" :
-                candidate.IsTabu ? $"табу до итерации {candidate.TabuUntil}" : "разрешён";
+            string status = candidate.IsTabu ?
+                $"табу до итерации {candidate.TabuUntil}" : "разрешён";
             string selected = ReferenceEquals(candidate, info.Selected) ? "  <-- выбран" : "";
             Console.WriteLine($"     {FormatPoint(candidate.Solution.Coordinates)}, " +
                               $"f = {Format(Value(candidate.Solution))}, {status}{selected}");
