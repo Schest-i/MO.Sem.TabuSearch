@@ -44,11 +44,10 @@ public abstract class AbstractTabuSearch<TSolution> where TSolution : notnull
             foreach (TSolution neighbor in neighbors)
             {
                 tabuList.TryGetValue(neighbor, out long tabuUntil);
-                bool aspiration = tabuUntil > 0 && IsBetter(neighbor, best);
-                var candidate = new TabuCandidate<TSolution>(neighbor, tabuUntil, aspiration);
+                var candidate = new TabuCandidate<TSolution>(neighbor, tabuUntil);
                 candidates.Add(candidate);
 
-                if (candidate.IsAllowed)
+                if (!candidate.IsTabu)
                 {
                     if (bestAllowed is null || IsBetter(neighbor, bestAllowed.Solution))
                         bestAllowed = candidate;
@@ -86,11 +85,9 @@ public abstract class AbstractTabuSearch<TSolution> where TSolution : notnull
 
 public sealed record TabuCandidate<TSolution>(
     TSolution Solution,
-    long TabuUntil,
-    bool Aspiration)
+    long TabuUntil)
 {
     public bool IsTabu => TabuUntil > 0;
-    public bool IsAllowed => !IsTabu || Aspiration;
 }
 
 public sealed record TabuEntry<TSolution>(TSolution Solution, long UntilIteration);

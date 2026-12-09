@@ -5,8 +5,9 @@ public static class FuncManager
     //суда добавлять новые функции для меню
     public static readonly SortedDictionary<int, Function> Functions = new()
     {
-        { 1, new YOZ() },
-        { 2, new TEST() }
+        { 1, new TEST() },
+        { 2, new YOZ() },
+        { 3, new TEST() }
     };
 
     public static void PrintFuncMenu() 
@@ -16,7 +17,6 @@ public static class FuncManager
             Console.WriteLine($"{item.Key}: {item.Value.FunctionName}");
         }
     }
-
 }
 
 public class YOZ : Function
@@ -32,6 +32,16 @@ public class YOZ : Function
 public class TEST : Function
 {
     public override string FunctionName { get; } = "f(x) = (x^2 - 4)^2 + x";
+    public override int Dimension { get; } = 1;
+    public override double Func(double[] point)
+    {
+        return Math.Pow(point[0] * point[0] - 4d, 2d) + point[0];
+    }
+}
+
+public class RAST : Function
+{
+    public override string FunctionName { get; } = "f(x) = 20 + x^2 y^2 - 10 * (cos(2 * pi * x) + cos(2 * pi * y))";
     public override int Dimension { get; } = 1;
     public override double Func(double[] point)
     {
